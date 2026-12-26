@@ -1,0 +1,10 @@
+
+target/
+dbt_packages/
+logs/
+.env
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/

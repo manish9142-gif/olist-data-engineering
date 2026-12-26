@@ -1,0 +1,127 @@
+version: 2
+
+models:
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_products
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_sellers
+    columns:
+      - name: seller_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fact_orders
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: >
+              order_delivered_customer_date IS NULL
+              OR order_delivered_customer_date >= order_purchase_timestamp
+  - name: fact_order_items
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "price >= 0"
+
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "freight_value >= 0"
+
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_orders')
+                field: order_id
+
+      - name: order_item_id
+        data_tests:
+          - not_null
+
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+
+      - name: seller_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+
+      - name: price
+        data_tests:
+          - not_null
+
+      - name: freight_value
+        data_tests:
+          - not_null
+  - name: fact_order_payments
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "payment_value >= 0"
+    columns:
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fact_orders')
+                field: order_id
+
+      - name: payment_value
+        data_tests:
+          - not_null
+  - name: fact_order_reviews
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "review_score BETWEEN 1 AND 5"
+
+    columns:
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fact_orders')
+                field: order_id
+
+      - name: review_score
+        data_tests:
+          - not_null
+  - name: mart_order_summary
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
