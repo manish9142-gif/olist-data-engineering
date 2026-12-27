@@ -2,6 +2,10 @@
 import streamlit as st
 from google.cloud import bigquery
 import pandas as pd
+from google.oauth2 import service_account
+credentials = service_account.Credentials.from_service_account_info(
+    dict(st.secrets["gcp_service_account"])
+)
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -21,8 +25,14 @@ st.title("📊 Olist E-commerce Analytics Dashboard")
 
 @st.cache_resource
 def get_client():
-    return bigquery.Client(project="de-practice-518609")
+    credentials = service_account.Credentials.from_service_account_info(
+        st.secrets["gcp_service_account"]
+    )
 
+    return bigquery.Client(
+        project="de-practice-518609",
+        credentials=credentials
+    )
 
 @st.cache_data(ttl=600)
 def load_data():
